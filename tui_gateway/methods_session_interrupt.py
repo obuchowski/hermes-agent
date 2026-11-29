@@ -129,7 +129,9 @@ def _apply_correction(rid, session: dict, verb: str, text: str, accepted_status:
     and purge queued self-copies so post-turn drain cannot re-fire the old prompt. ``voice``: the client
     heard it said aloud (``params.voice_aside``, agent/voice_turn_route.py)."""
     try:
-        accepted = getattr(session["agent"], verb)(text, **({"voice": voice} if voice else {}))
+        agent = session["agent"]
+        voiced = {"voice": voice} if voice else {}
+        accepted = _try_active_steer(agent, text, voice) if verb == "steer" else agent.redirect(text, **voiced)
     except Exception as exc:
         return _err(rid, 5000, f"{verb} failed: {exc}")
     if accepted:
